@@ -1,0 +1,566 @@
+Begin Data Section
+1000 5        # N = 5 numbers to sort (FIXED: Thread 1 data area)
+1001 42       # Array[0] = 42  
+1002 17       # Array[1] = 17
+1003 7        # Array[2] = 7
+1004 99       # Array[3] = 99
+1005 23       # Array[4] = 23
+
+# Add to the existing data section:
+2000 5       # N = 5 numbers to search through
+2001 23       # Key to search for 
+2002 42       # Array[0] = 42  
+2003 17       # Array[1] = 15
+2004 23       # Array[2] = 8
+2005 2       # Array[3] = 23 
+2006 99       # Array[4] = 99
+
+# Thread 3 data (addresses 3000-3999)
+3000 20      # MAX_COUNT = 20 (count from 1 to 20)
+3001 1        # CURRENT_COUNT = 1 (starting value)
+3002 0        # TEMP storage for calculations
+End Data Section
+
+
+
+Begin Instruction Section
+# Complete Round-Robin OS with Full Working Bubble Sort
+
+# === THREAD TABLE SETUP (10 THREADS) ===
+# Thread 0 (OS)
+0 SET 0 100          # Thread ID = 0
+1 SET 0 101          # Start time = 0  
+2 SET 0 102          # Instructions used = 0
+3 SET 1 103          # State = RUNNING
+4 SET 0 104          # PC = 0
+5 SET 999 105        # SP = 999
+
+# Thread 1 (Bubble Sort)
+6 SET 1 106          # Thread ID = 1
+7 SET 0 107          # Start time = 0
+8 SET 0 108          # Instructions used = 0
+9 SET 0 109          # State = READY
+10 SET 1100 110      # PC = 1100
+11 SET 1990 111      # FIXED: SP = 1990 (was 1999)
+
+# Threads 2-9 (simplified setup - all inactive)
+12 SET 2 112         # Thread ID = 2
+13 SET 0 113         # Start time = 0
+14 SET 0 114         # Instructions used = 0  
+15 SET 0 115         # State = READY
+16 SET 2100 116      # PC = 2100  
+17 SET 2990 117 
+
+# TO:
+18 SET 3 118         # Thread ID = 3
+19 SET 0 119         # Start time = 0  
+20 SET 0 120         # Instructions used = 0
+21 SET 0 121         # State = READY
+22 SET 3100 122      # PC = 3100
+23 SET 3990 123   
+
+24 SET 4 124         # Thread 4
+25 SET 5 130         # Thread 5
+26 SET 6 136         # Thread 6
+27 SET 7 142         # Thread 7
+28 SET 8 148         # Thread 8
+29 SET 9 154         # Thread 9
+
+# === SCHEDULER STATE ===
+30 SET 1 1500         # Current thread = 1 (moved from 50 to 500)
+31 SET 0 51          # Cycle counter
+32 SET 1111 1902     # DEBUG: OS initialized
+
+# === ROUND-ROBIN SCHEDULER ===
+33 CALL 71          # Start scheduler (moved to address 70)
+
+# === SCHEDULER STATE VARIABLES ===
+# Address 1500: Current thread ID (1 or 2)
+# Address 1501: Time quantum remaining (starts at 10)
+# Address 1502: Total system time
+# Address 1503: Temp variables for calculations
+
+# === MAIN SCHEDULER INITIALIZATION ===
+71 SET 10 1501        # Initialize time quantum = 10
+72 SET 0 1502         # Initialize system time = 0
+73 SET 1 1500         # Start with Thread 1
+# In the scheduler initialization (around line 74):
+74 CALL 150           # Start with Thread 1
+
+# === SCHEDULER MAIN LOOP ===
+100 ADD 1 1502        # Increment system time
+101 CPY 1501 1520     # Load quantum remaining
+102 ADD -1 1520       # Decrement quantum
+103 CPY 1520 1501     # Store quantum remaining back
+104 JIF 1520 200      # If quantum <= 0, do context switch
+105 CPY 1500 1521     # Load current thread ID
+106 CPY 1521 1522     # Copy for comparison
+107 ADD -1 1522       # Check if Thread 1
+108 JIF 1522 110      # If Thread 1, check if terminated
+109 CALL 150          # Otherwise continue current thread
+
+# Check if Thread 1 terminated
+110 CPY 110 1523      # Load Thread 1's PC
+111 CPY 1523 1524     # Copy for comparison
+112 ADD -1238 1524    # Check if at HLT instruction
+113 JIF 1524 200      # If terminated, do context switch
+114 CALL 150          # Otherwise continue
+
+# === CONTINUE CURRENT THREAD ===
+150 CPY 1500 1521     # Load current thread ID
+151 SET 1521 1900     # DEBUG: Show current thread ID
+
+# Check if current thread is 1
+152 CPY 1521 1522     # Copy thread ID
+153 ADD -1 1522       # thread_id - 1
+154 JIF 1522 170      # If thread_id - 1 <= 0, it's thread 1
+
+# Check if current thread is 2  
+155 CPY 1521 1523     # Copy thread ID again
+156 ADD -2 1523       # thread_id - 2
+157 JIF 1523 180      # If thread_id - 2 <= 0, it's thread 2
+
+# Check if current thread is 3  
+158 CPY 1521 1524     # Copy thread ID again
+159 ADD -3 1524       # thread_id - 3
+160 JIF 1524 190      # If thread_id - 3 <= 0, it's thread 3
+
+# Invalid thread, force context switch
+161 CALL 200
+162 CALL 100
+
+# === RUN THREAD 1 ===
+170 SET 1111 1901     # DEBUG: Executing Thread 1 (MOVE TO LINE 170)
+171 CALL 400          # Call context restore handler
+172 RET              # Just return
+
+# === RUN THREAD 2 ===
+180 SET 2222 1902     # DEBUG: Executing Thread 2 (MOVE TO LINE 180)  
+181 CALL 410          # Call context restore handler
+182 RET             # Just return
+
+# === RUN THREAD 3 ===
+190 SET 3333 1903     # DEBUG: Executing Thread 3 (MOVE TO LINE 190)
+191 CALL 440          # Call context restore handler
+192 RET              # Just return
+
+# === CONTEXT SWITCH ROUTINE ===
+200 SET 4444 1903     # DEBUG: Context switching
+201 CALL 250          # Save current thread state
+202 CALL 300          # Switch to next thread
+203 SET 10 1501       # Reset time quantum to 10
+204 CALL 100          # Return to scheduler main loop
+
+# === SAVE CURRENT THREAD STATE ===
+250 CPY 1500 1530     # Load current thread ID
+
+# Check if saving Thread 1
+251 CPY 1530 1531     # Copy thread ID
+252 ADD -1 1531       # thread_id - 1
+253 JIF 1531 260      # If thread_id - 1 <= 0, save Thread 1
+
+# Check if saving Thread 2
+254 CPY 1530 1532     # Copy thread ID
+255 ADD -2 1532       # thread_id - 2  
+256 JIF 1532 270      # If thread_id - 2 <= 0, save Thread 2
+
+# Check if saving Thread 3
+257 CPY 1530 1533     # Copy thread ID
+258 ADD -3 1533       # thread_id - 3
+259 JIF 1533 280      # If thread_id - 3 <= 0, save Thread 3
+
+260 RET               # Invalid thread, just return
+
+# Save Thread 1 state
+270 CPY 110 1534      # Check Thread 1's PC
+271 ADD -1238 1534    # Compare with HLT instruction
+272 JIF 1534 273      # If not at HLT, set to READY
+273 SET 3 109         # Set Thread 1 state = TERMINATED
+274 RET
+
+# Save Thread 2 state
+280 CPY 116 1535      # Check Thread 2's PC
+281 ADD -2204 1535    # Compare with HLT instruction
+282 JIF 1535 283      # If not at HLT, set to READY
+283 SET 3 115         # Set Thread 2 state = TERMINATED
+284 RET
+
+# Save Thread 3 state
+290 CPY 122 1536      # Check Thread 3's PC
+291 ADD -3202 1536    # Compare with HLT instruction
+292 JIF 1536 293      # If not at HLT, set to READY
+293 SET 3 121         # Set Thread 3 state = TERMINATED
+294 RET
+
+# === SWITCH TO NEXT THREAD (Fixed Round-Robin Logic) ===
+300 CPY 1500 1540     # Load current thread ID
+
+# Check if current thread is 1
+301 CPY 1540 1541     # Copy current thread ID
+302 ADD -1 1541       # current_thread - 1
+303 JIF 1541 310      # If current_thread - 1 <= 0, it's thread 1, switch to 2
+
+# Check if current thread is 2
+304 CPY 1540 1542     # Copy current thread ID  
+305 ADD -2 1542       # current_thread - 2
+306 JIF 1542 320      # If current_thread - 2 <= 0, it's thread 2, switch to 3
+
+# Check if current thread is 3
+307 CPY 1540 1543     # Copy current thread ID
+308 ADD -3 1543       # current_thread - 3
+309 JIF 1543 330      # If current_thread - 3 <= 0, it's thread 3, switch to 1
+
+# Invalid thread, switch to 1
+310 SET 1 1500        # Set current thread = 1
+311 CALL 350          # Load Thread 1 state
+312 RET
+
+# Switch from Thread 1 to Thread 2
+320 SET 2 1500        # Set current thread = 2
+321 CALL 360          # Load Thread 2 state
+322 RET
+
+# Switch from Thread 2 to Thread 3
+330 SET 3 1500        # Set current thread = 3
+331 CALL 370          # Load Thread 3 state
+332 RET
+
+# === LOAD THREAD 1 STATE ===
+350 CPY 109 1550      # Check Thread 1 state
+351 ADD -3 1550       # Compare with TERMINATED (3)
+352 JIF 1550 310      # If Thread 1 terminated, try next thread
+353 SET 2 109         # Set Thread 1 state = RUNNING
+354 CPY 111 1         # Restore Thread 1's SP
+355 RET
+
+# === LOAD THREAD 2 STATE ===
+360 CPY 115 1551      # Check Thread 2 state
+361 ADD -3 1551       # Compare with TERMINATED (3)
+362 JIF 1551 330      # If Thread 2 terminated, try next thread
+363 SET 2 115         # Set Thread 2 state = RUNNING
+364 CPY 117 1         # Restore Thread 2's SP
+365 RET
+
+# === LOAD THREAD 3 STATE ===
+370 CPY 121 1552      # Check Thread 3 state
+371 ADD -3 1552       # Compare with TERMINATED (3)
+372 JIF 1552 310      # If Thread 3 terminated, try next thread
+373 SET 2 121         # Set Thread 3 state = RUNNING
+374 CPY 123 1         # Restore Thread 3's SP
+375 RET
+
+# === CONTEXT RESTORE HANDLERS ===
+400 CPY 110 1580      # Load Thread 1's saved PC
+401 CPY 1580 1581     # Copy for comparison
+402 ADD -1100 1581    # Check if first run
+403 JIF 1581 420      # If first run, go to first-time startup
+404 USER              # Switch to user mode for continuation
+405 RET        
+
+
+410 CPY 116 1590      # Load Thread 2's saved PC  
+411 CPY 1590 1591     # Copy for comparison
+412 ADD -2100 1591    # Check if first run
+413 JIF 1591 430      # If first run, go to first-time startup
+414 USER              # Switch to user mode for continuation        # **RESTORE THE SAVED PC** (jump to saved location)
+415 RET               # This won't execute - PC is now at saved location            # Otherwise, continue from saved PC (YIELD case)
+
+# === FIRST-TIME THREAD STARTUP ===
+420 USER              # Switch to user mode for Thread 1
+421 CALL 1100         # Start Thread 1 for first time
+422 RET
+
+430 USER              # Switch to user mode for Thread 2
+431 CALL 2100         # Start Thread 2 for first time
+432 RET
+
+# === THREAD 3 CONTEXT RESTORE HANDLER ===
+440 CPY 122 1600      # Load Thread 3's saved PC  
+441 CPY 1600 1601     # Copy for comparison
+442 ADD -3100 1601    # Check if first run
+443 JIF 1601 450      # If first run, go to first-time startup
+444 USER              # Switch to user mode for continuation
+445 RET               # This won't execute - PC is now at saved location
+
+# === FIRST-TIME THREAD 3 STARTUP ===
+450 USER              # Switch to user mode for Thread 3
+451 CALL 3100         # Start Thread 3 for first time
+452 RET
+
+# === THREAD 1: BUBBLE SORT WITH MINIMAL STRATEGIC YIELDS ===
+1100 SET 8888 1900    # DEBUG: Thread 1 started
+1101 SYSCALL PRN 1000 # Print N (5)
+
+# Pass 1: Compare adjacent pairs and swap if needed
+# Compare A[0] vs A[1]
+1102 CPY 1001 1700    # A[0] = 42
+1103 CPY 1002 1701    # A[1] = 17
+1104 CPY 1700 1702    # Copy A[0]
+1105 CPY 1701 1703    # Copy A[1] 
+1106 SUBI 1702 1703   # 1703 = A[0] - A[1]
+1107 JIF 1703 1114    # If A[0] <= A[1], skip swap
+
+# FIXED Swap A[0] and A[1]
+1108 CPY 1700 1800    # temp = original A[0]
+1109 CPY 1701 1001    # A[0] = A[1]
+1110 CPY 1800 1002    # A[1] = temp
+1111 SET 9001 1950    # DEBUG: Swapped A[0] and A[1]
+1112 CALL 1114        # Continue
+
+# Compare A[1] vs A[2]  
+1114 CPY 1002 1700    # A[1]
+1115 CPY 1003 1701    # A[2] = 8
+1116 CPY 1700 1702    # Copy A[1]
+1117 CPY 1701 1703    # Copy A[2]
+1118 SUBI 1702 1703   # 1703 = A[1] - A[2]
+1119 JIF 1703 1126    # If A[1] <= A[2], skip swap
+
+# FIXED Swap A[1] and A[2]
+1120 CPY 1700 1800    # temp = original A[1]
+1121 CPY 1701 1002    # A[1] = A[2]
+1122 CPY 1800 1003    # A[2] = temp
+1123 SET 9002 1951    # DEBUG: Swapped A[1] and A[2]
+1124 CALL 1126        # Continue
+
+# Compare A[2] vs A[3]
+1126 CPY 1003 1700    # A[2]
+1127 CPY 1004 1701    # A[3] = 99
+1128 CPY 1700 1702    # Copy A[2]
+1129 CPY 1701 1703    # Copy A[3]
+1130 SUBI 1702 1703   # 1703 = A[2] - A[3]
+1131 JIF 1703 1138    # If A[2] <= A[3], skip swap
+
+# FIXED Swap A[2] and A[3]
+1132 CPY 1700 1800    # temp = original A[2]
+1133 CPY 1701 1003    # A[2] = A[3]
+1134 CPY 1800 1004    # A[3] = temp
+1135 SET 9003 1952    # DEBUG: Swapped A[2] and A[3]
+1136 CALL 1138        # Continue
+
+# Compare A[3] vs A[4]
+1138 CPY 1004 1700    # A[3]
+1139 CPY 1005 1701    # A[4] = 23
+1140 CPY 1700 1702    # Copy A[3]
+1141 CPY 1701 1703    # Copy A[4]
+1142 SUBI 1702 1703   # 1703 = A[3] - A[4]
+1143 JIF 1703 1150    # If A[3] <= A[4], skip swap
+
+# FIXED Swap A[3] and A[4]
+1144 CPY 1700 1800    # temp = original A[3]
+1145 CPY 1701 1004    # A[3] = A[4]
+1146 CPY 1800 1005    # A[4] = temp
+1147 SET 9004 1953    # DEBUG: Swapped A[3] and A[4]
+1148 CALL 1150        # Continue
+
+# Pass 1 complete - YIELD ONCE AFTER COMPLETE PASS
+1150 SET 7777 1920    # DEBUG: Pass 1 complete
+1151 SYSCALL YIELD    # YIELD AFTER PASS 1
+
+# Pass 2: Repeat comparisons
+# Compare A[0] vs A[1]
+1152 CPY 1001 1700    # A[0]
+1153 CPY 1002 1701    # A[1]
+1154 CPY 1700 1702    # Copy A[0]
+1155 CPY 1701 1703    # Copy A[1]
+1156 SUBI 1702 1703   # 1703 = A[0] - A[1]
+1157 JIF 1703 1164    # If A[0] <= A[1], skip swap
+
+# FIXED Swap A[0] and A[1]
+1158 CPY 1700 1800    # temp = original A[0]
+1159 CPY 1701 1001    # A[0] = A[1]
+1160 CPY 1800 1002    # A[1] = temp
+1161 SET 9005 1954    # DEBUG: Pass 2 - Swapped A[0] and A[1]
+1162 CALL 1164        # Continue
+
+# Compare A[1] vs A[2]
+1164 CPY 1002 1700    # A[1]
+1165 CPY 1003 1701    # A[2]
+1166 CPY 1700 1702    # Copy A[1]
+1167 CPY 1701 1703    # Copy A[2]
+1168 SUBI 1702 1703   # 1703 = A[1] - A[2]
+1169 JIF 1703 1176    # If A[1] <= A[2], skip swap
+
+# FIXED Swap A[1] and A[2]
+1170 CPY 1700 1800    # temp = original A[1]
+1171 CPY 1701 1002    # A[1] = A[2]
+1172 CPY 1800 1003    # A[2] = temp
+1173 SET 9006 1955    # DEBUG: Pass 2 - Swapped A[1] and A[2]
+1174 CALL 1176        # Continue
+
+# Compare A[2] vs A[3]
+1176 CPY 1003 1700    # A[2]
+1177 CPY 1004 1701    # A[3]
+1178 CPY 1700 1702    # Copy A[2]
+1179 CPY 1701 1703    # Copy A[3]
+1180 SUBI 1702 1703   # 1703 = A[2] - A[3]
+1181 JIF 1703 1188    # If A[2] <= A[3], skip swap
+
+# FIXED Swap A[2] and A[3]
+1182 CPY 1700 1800    # temp = original A[2]
+1183 CPY 1701 1003    # A[2] = A[3]
+1184 CPY 1800 1004    # A[3] = temp
+1185 SET 9007 1956    # DEBUG: Pass 2 - Swapped A[2] and A[3]
+1186 CALL 1188        # Continue
+
+# Pass 2 complete - YIELD ONCE AFTER COMPLETE PASS
+1188 SET 6666 1921    # DEBUG: Pass 2 complete  
+1189 SYSCALL YIELD    # YIELD AFTER PASS 2
+
+# Pass 3: One more pass to ensure complete sorting
+1190 CPY 1001 1700    # A[0]
+1191 CPY 1002 1701    # A[1]
+1192 CPY 1700 1702    # Copy A[0]
+1193 CPY 1701 1703    # Copy A[1]
+1194 SUBI 1702 1703   # 1703 = A[0] - A[1]
+1195 JIF 1703 1202    # If A[0] <= A[1], skip swap
+
+# FIXED Swap A[0] and A[1]
+1196 CPY 1700 1800    # temp = original A[0]
+1197 CPY 1701 1001    # A[0] = A[1]
+1198 CPY 1800 1002    # A[1] = temp
+1199 SET 9008 1957    # DEBUG: Pass 3 - Swapped A[0] and A[1]
+1200 CALL 1202        # Continue
+
+# Compare A[1] vs A[2]
+1202 CPY 1002 1700    # A[1]
+1203 CPY 1003 1701    # A[2]
+1204 CPY 1700 1702    # Copy A[1]
+1205 CPY 1701 1703    # Copy A[2]
+1206 SUBI 1702 1703   # 1703 = A[1] - A[2]
+1207 JIF 1703 1214    # If A[1] <= A[2], skip swap
+
+# FIXED Swap A[1] and A[2]
+1208 CPY 1700 1800    # temp = original A[1]
+1209 CPY 1701 1002    # A[1] = A[2]
+1210 CPY 1800 1003    # A[2] = temp
+1211 SET 9009 1958    # DEBUG: Pass 3 - Swapped A[1] and A[2]
+1212 CALL 1214        # Continue
+
+# Pass 4: Final pass for complete sorting
+1214 CPY 1001 1700    # A[0]
+1215 CPY 1002 1701    # A[1]
+1216 CPY 1700 1702    # Copy A[0]
+1217 CPY 1701 1703    # Copy A[1]
+1218 SUBI 1702 1703   # 1703 = A[0] - A[1]
+1219 JIF 1703 1226    # If A[0] <= A[1], skip swap
+
+# FIXED Swap A[0] and A[1]
+1220 CPY 1700 1800    # temp = original A[0]
+1221 CPY 1701 1001    # A[0] = A[1]
+1222 CPY 1800 1002    # A[1] = temp
+1223 SET 9010 1959    # DEBUG: Pass 4 - Swapped A[0] and A[1]
+1224 CALL 1226        # Continue
+
+# Print sorted array
+1226 SET 5555 1922    # DEBUG: About to print results
+1227 CPY 1001 1600    # Load A[0]
+1228 CPY 1002 1601    # Load A[1]
+1229 CPY 1003 1602    # Load A[2]
+1230 CPY 1004 1603    # Load A[3]
+1231 CPY 1005 1604    # Load A[4]
+
+1232 SYSCALL PRN 1600  # Print A[0]
+1233 SYSCALL PRN 1601  # Print A[1]
+1234 SYSCALL PRN 1602  # Print A[2]
+1235 SYSCALL PRN 1603  # Print A[3]
+1236 SYSCALL PRN 1604  # Print A[4]
+
+1237 SET 4444 1923    # DEBUG: Sorting complete
+1238 SYSCALL HLT             # Return to scheduler
+
+# === THREAD 2: FIXED LINEAR SEARCH (Address Reset Fix) ===
+2100 SET 1111 2900   # DEBUG: Thread 2 started
+2101 SYSCALL PRN 2000 # Print N 
+2102 SYSCALL PRN 2001 # Print key
+
+# Initialize search variables
+2103 SET -1 2500     # result = -1 (not found)
+2104 SET 0 2501      # index = 0 (current position)
+2105 CPY 2000 2502   # N = number of elements
+2106 CPY 2001 2503   # key = search target
+
+# === MAIN SEARCH LOOP ===
+# Loop condition: while (index < N)
+2107 CPY 2501 2510   # Load current index
+2108 CPY 2502 2511   # Load N  
+2109 CPY 2510 2512   # Copy index to temp for comparison
+2110 CPY 2511 2513   # Copy N to temp for comparison
+2111 SUBI 2512 2513  # temp_result = index - N (stored in 2513)
+2112 JIF 2513 2115   # If index - N <= 0, continue loop (index < N)
+2113 CALL 2200       # index >= N, exit loop (not found)
+
+# FIXED: Reset array_base each iteration
+2115 SET 2002 2520   # array_base = 2002 (MOVED INSIDE LOOP!)
+2116 CPY 2501 2521   # current index
+2117 ADDI 2520 2521  # array_address = array_base + index (stored in 2520)
+
+# Load current array element using CPYI
+2118 CPYI 2520 2525  # array[index] = memory[memory[2520]] = memory[array_address]
+
+# Compare array[index] with key
+2119 CPY 2525 2530   # temp1 = array[index]
+2120 CPY 2503 2531   # temp2 = key
+2121 CPY 2530 2540   # Copy array[index] for first comparison
+2122 CPY 2531 2541   # Copy key for first comparison
+2123 SUBI 2540 2541  # diff1 = array[index] - key (stored in 2541)
+
+# Check if array[index] == key using two-way comparison
+2124 JIF 2541 2127   # If array[index] - key <= 0, check second condition
+2125 CALL 2135       # array[index] > key, increment index and continue
+
+# Second comparison: key - array[index]
+2127 CPY 2503 2542   # temp3 = key
+2128 CPY 2525 2543   # temp4 = array[index]
+2129 SUBI 2542 2543  # diff2 = key - array[index] (stored in 2543)
+2130 JIF 2543 2132   # If key - array[index] <= 0, both conditions met (equal!)
+2131 CALL 2135       # key > array[index], increment index and continue
+
+# Found the key!
+2132 CPY 2501 2500   # result = current index
+2133 SYSCALL PRN 2500 # Print found position
+2134 SYSCALL HLT      # Terminate thread after finding value
+
+# Increment index and continue loop
+2135 ADD 1 2501      # index++
+2136 SYSCALL YIELD   # YIELD to give other threads a chance
+2137 CALL 2107       # Go back to loop condition
+
+# Print result and exit (for not found case)
+2200 SET 2222 2901   # DEBUG: Search complete
+2201 SYSCALL PRN 2500 # Print result
+2202 SET 3333 2902   # DEBUG: Thread 2 finished
+2203 SYSCALL HLT      # Terminate thread
+
+# === THREAD 3: SIMPLE COUNTER WITH LOOP ===
+3100 SET 1111 3900    # DEBUG: Thread 3 started
+3101 SYSCALL PRN 3000 # Print MAX_COUNT (20)
+
+# Initialize counter
+3102 SET 1 3001       # Set current count = 1
+3103 CPY 3000 3002    # Load MAX_COUNT into temp
+
+# === MAIN COUNTING LOOP ===
+3104 CPY 3001 3010    # Load current count
+3105 CPY 3002 3011    # Load max count from temp
+3106 CPY 3010 3012    # Copy current for comparison  
+3107 CPY 3011 3013    # Copy max for comparison
+3108 SUBI 3012 3013   # current - max (stored in 3013)
+3109 JIF 3013 3112    # If current - max <= 0, continue loop
+3110 CALL 3200        # current > max, exit loop
+3111 RET              # Return from CALL (should never reach here)
+
+# Loop body: print current number
+3112 CPY 3001 3020    # Copy current count to temp for printing
+3113 SYSCALL PRN 3020 # Print current count
+3114 ADD 1 3001       # Increment counter after printing
+3115 SYSCALL YIELD    # Yield to other threads
+3116 CALL 3104        # Go back to loop condition
+3117 RET              # Return from CALL (should never reach here)
+
+# === THREAD 3 COMPLETION ===
+3200 SET 4444 3901    # DEBUG: Thread 3 finished
+3201 CPY 3001 3020    # Copy final count to temp for printing
+3202 SYSCALL PRN 3020 # Print final count value
+3203 SYSCALL HLT      # Terminate thread
+
+End Instruction Section

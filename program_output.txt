@@ -1,0 +1,113 @@
+[STACK] SP=19999, PUSH 34
+[STACK] SP=19998, PUSH 75
+[STACK] SP=19997, PUSH 172
+[STACK] SP=19996, PUSH 422
+[OUTPUT] 5
+[STACK] SP=19995, PUSH 1113
+[STACK] SP=19994, PUSH 1125
+[STACK] SP=19993, PUSH 1149
+[STACK] SP=19992, PUSH 1163
+[STACK] SP=19991, PUSH 1187
+[OUTPUT] 7
+[OUTPUT] 17
+[OUTPUT] 23
+[OUTPUT] 42
+[OUTPUT] 99
+[STACK] SP=19990, PUSH 432
+[OUTPUT] 5
+[OUTPUT] 23
+[STACK] SP=19989, PUSH 2126
+[STACK] SP=19988, PUSH 2138
+[STACK] SP=19987, PUSH 2132
+[STACK] SP=19986, PUSH 2138
+[OUTPUT] 2
+[STACK] SP=19985, PUSH 452
+[OUTPUT] 20
+[OUTPUT] 1
+[STACK] SP=19984, PUSH 3117
+[OUTPUT] 2
+[STACK] SP=19983, PUSH 3117
+[OUTPUT] 3
+[STACK] SP=19982, PUSH 3117
+[OUTPUT] 4
+[STACK] SP=19981, PUSH 3117
+[OUTPUT] 5
+[STACK] SP=19980, PUSH 3117
+[OUTPUT] 6
+[STACK] SP=19979, PUSH 3117
+[OUTPUT] 7
+[STACK] SP=19978, PUSH 3117
+[OUTPUT] 8
+[STACK] SP=19977, PUSH 3117
+[OUTPUT] 9
+[STACK] SP=19976, PUSH 3117
+[OUTPUT] 10
+[STACK] SP=19975, PUSH 3117
+[OUTPUT] 11
+[STACK] SP=19974, PUSH 3117
+[OUTPUT] 12
+[STACK] SP=19973, PUSH 3117
+[OUTPUT] 13
+[STACK] SP=19972, PUSH 3117
+[OUTPUT] 14
+[STACK] SP=19971, PUSH 3117
+[OUTPUT] 15
+[STACK] SP=19970, PUSH 3117
+[OUTPUT] 16
+[STACK] SP=19969, PUSH 3117
+[OUTPUT] 17
+[STACK] SP=19968, PUSH 3117
+[OUTPUT] 18
+[STACK] SP=19967, PUSH 3117
+[OUTPUT] 19
+[STACK] SP=19966, PUSH 3117
+[OUTPUT] 20
+
+[INFO] All threads have completed their work!
+
+=== OS SCHEDULER DEBUG OUTPUT ===
+Scheduler: Running Thread 1 signal = 8888
+Scheduler: Running Thread 2 signal = 1111
+
+=== THREAD 1: BUBBLE SORT RESULTS ===
+Thread 1 started: 8888
+Pass 1 complete: 7777
+Pass 2 complete: 6666
+About to print results: 5555
+Sorting complete: 4444
+
+✅ Sorted Array (Thread 1 data area 1001-1005):
+  Array[0] = 7
+  Array[1] = 17
+  Array[2] = 23
+  Array[3] = 42
+  Array[4] = 99
+
+=== THREAD 2: LINEAR SEARCH RESULTS ===
+Thread 2 started: 1111
+
+Thread 2 Input Data:
+  N = 5
+  Key = 23
+  Array = [42, 17, 23, 2, 99]
+
+🔍 Linear Search Results:
+  Final position found = 2
+  Final index when stopped = 2
+  ✅ Key 23 found at position 2
+
+=== THREAD 3: COUNTER RESULTS ===
+Thread 3 started: 1111
+Thread 3 finished: 0
+
+Thread 3 Input Data:
+  MAX_COUNT = 20
+  CURRENT_COUNT = 21
+  Final count reached = 21
+
+============================================================
+📊 EXECUTION SUMMARY:
+Thread 1 (Bubble Sort): Array sorted = [7, 17, 23, 42, 99]
+Thread 2 (Linear Search): Key 23 found at position 2
+Thread 3 (Counter): Counted from 1 to 21
+🎯 Round-robin scheduling between all three threads completed!
